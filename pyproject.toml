@@ -1,0 +1,13 @@
+[project]
+name = "ai-ugc-ad-pipeline"
+version = "0.1.0"
+description = "AI UGC video ads with a human approval at every stage: brief, script, avatar, voice, talking head, product b-roll, captions, QA."
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = []
+
+[project.optional-dependencies]
+providers = ["anthropic>=0.40", "fal-client>=0.5"]
+
+[tool.setuptools]
+packages = ["ugc"]

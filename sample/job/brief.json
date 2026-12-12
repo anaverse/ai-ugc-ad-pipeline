@@ -1,0 +1,19 @@
+{
+  "job_id": "sample-example-insulated-bottle",
+  "brand": "example",
+  "product": {
+    "handle": "insulated-bottle",
+    "name": "Insulated Bottle 20oz",
+    "price": "$32",
+    "url": "https://example-store.com/products/insulated-bottle",
+    "benefits": ["Keeps drinks cold for 24 hours or hot for 12", "Leak-proof lid with the lid closed, so it rides in a bag", "Fits car cup holders"],
+    "objections": ["$32 for a water bottle", "Will it really stay cold?"],
+    "images": ["sample/media/bottle-1.png", "sample/media/bottle-2.png"]
+  },
+  "audience": {"persona": "commuter in their early 30s who carries everything in one bag", "awareness": "problem_aware"},
+  "angle": "drinks that are still cold at 5pm",
+  "format": "talking_head",
+  "duration_sec": 30,
+  "selling_blocks": ["problem", "product_reveal", "demo", "objection", "proof"],
+  "budget_usd": 10.0
+}

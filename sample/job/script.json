@@ -1,0 +1,68 @@
+{
+  "hooks": [
+    {
+      "id": "hook_a",
+      "label": "Cold for 24 hours?",
+      "visual": "Ice rattling in the bottle, held up to a hot car window",
+      "verbal": "I left this in a hot car all day.",
+      "emotional_signal": "Disbelief: no way that's still cold"
+    },
+    {
+      "id": "hook_b",
+      "label": "Coffee cold by 10am?",
+      "visual": "Creator sips from a mug at a desk and winces",
+      "verbal": "Is your coffee cold by ten every morning?",
+      "emotional_signal": "Recognition: that's me"
+    },
+    {
+      "id": "hook_c",
+      "label": "3 things I check",
+      "visual": "Three fingers up, bottle on the counter",
+      "verbal": "Three things I check before I buy a bottle.",
+      "emotional_signal": "Curiosity: what are the three?"
+    }
+  ],
+  "body": [
+    {
+      "block": "problem",
+      "line": "Every bottle I owned was warm by lunch.",
+      "shot": "talking_head"
+    },
+    {
+      "block": "product_reveal",
+      "line": "This is the Insulated Bottle 20oz.",
+      "shot": "product"
+    },
+    {
+      "block": "demo",
+      "line": "Double steel walls: cold for 24 hours, or coffee hot for 12.",
+      "shot": "product"
+    },
+    {
+      "block": "objection",
+      "line": "Thirty two dollars felt like a lot, until I quit buying iced coffee.",
+      "shot": "talking_head"
+    },
+    {
+      "block": "proof",
+      "line": "Leak-proof with the lid closed, so it rides in my bag.",
+      "shot": "product"
+    }
+  ],
+  "ctas": [
+    {
+      "id": "cta_a",
+      "verbal": "Shop the 20oz bottle at example-store.com.",
+      "on_screen": "example-store.com"
+    },
+    {
+      "id": "cta_b",
+      "verbal": "Find your size at example-store.com.",
+      "on_screen": "Find your size"
+    }
+  ],
+  "disclaimers": [
+    "Cold retention tested with ice water at 75°F room temperature."
+  ],
+  "notes_for_avatar": "Early 30s, outdoorsy commuter, rain jacket, friendly and a little dry"
+}

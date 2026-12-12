@@ -1,0 +1,32 @@
+# A fictional brand. Copy this folder to onboard a real one.
+
+[brand]
+name = "Example Store"
+domain = "example-store.com"
+voice = "Friendly and specific, like a friend who tested the thing. Short sentences. Numbers over adjectives. No hype."
+audience = "Commuters and weekend hikers, 25-45, who want gear that lasts and hate carrying extra stuff."
+
+[rules]
+# Words this brand never says: legal risk, hype or off-voice.
+banned = ["guaranteed", "100%", "miracle", "best ever", "indestructible", "lifetime"]
+# Named in a line = automatic fail. Lead with your own strengths instead.
+# (Fictional rivals for the example; list your real competitors here.)
+competitors = ["acme flask", "coldco", "summit bottle co"]
+# On-screen text that must appear in every ad, whatever the script says. The stitch
+# always burns these in and QA fails the ad if one is missing or too short to read.
+disclaimers = ["Creator is AI-generated. Product shown is real."]
+# A claim that must carry its qualifier in the same line.
+[rules.hedges]
+"24 hours" = "cold"
+"leak-proof" = "lid closed"
+
+[voices]
+# ElevenLabs voice ids per persona. Find them in your ElevenLabs voice library.
+default = "YOUR_VOICE_ID"
+
+[caption]
+font = "Arial"
+size = 78
+color = "FFFFFF"
+highlight = "FFD23F"
+words_per_chunk = 3

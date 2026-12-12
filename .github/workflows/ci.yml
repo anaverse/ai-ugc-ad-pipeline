@@ -1,0 +1,21 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Brand scan
+        env:
+          BRAND_DENYLIST: ${{ secrets.BRAND_DENYLIST }}
+        run: python3 scripts/brand-scan.py
+      - name: Tests (offline, no API keys)
+        run: python3 -m unittest discover -s tests -v
+      - name: Sample script passes the brand rules
+        run: python3 -m ugc lint sample/job/script.json
+      - name: Offline demo renders and passes QA
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          python3 -m ugc demo
