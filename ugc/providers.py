@@ -19,13 +19,24 @@ def _need(var: str, stage: str) -> None:
         raise SystemExit(f"Set {var} for the {stage} stage.")
 
 
-def complete(system: str, user: str, max_tokens: int = 3000) -> str:
+def _answer(msg, max_tokens: int) -> str:
+    """The text of a reply. Newer models can put thinking blocks before it, and that
+    thinking counts toward max_tokens, so a low limit can end a reply before any text."""
+    if msg.stop_reason == "max_tokens":
+        raise ValueError(f"The model's reply was cut off at max_tokens={max_tokens} (thinking counts toward it). Raise the limit.")
+    text = "".join(b.text for b in msg.content if b.type == "text").strip()
+    if msg.stop_reason == "refusal" or not text:
+        raise ValueError(f"The model gave no usable answer (stop_reason: {msg.stop_reason}).")
+    return text
+
+
+def complete(system: str, user: str, max_tokens: int = 16000) -> str:
     _need("ANTHROPIC_API_KEY", "script")
     import anthropic
 
     msg = anthropic.Anthropic().messages.create(
         model=SCRIPT_MODEL, max_tokens=max_tokens, system=system, messages=[{"role": "user", "content": user}])
-    return msg.content[0].text
+    return _answer(msg, max_tokens)
 
 
 def _download(url: str, out: Path) -> Path:
