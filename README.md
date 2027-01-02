@@ -52,7 +52,7 @@ Every stage writes its file into the job folder and stops at **in review**. Noth
 ## Try it without API keys
 
 ```bash
-python3 -m unittest discover -s tests          # 40 tests, no network
+python3 -m unittest discover -s tests          # 46 tests, no network
 python3 -m ugc lint sample/job/script.json     # brand rules on the sample script
 python3 -m ugc demo                            # full stitch + QA → demo-run/.../final.mp4
 ```

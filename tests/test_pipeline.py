@@ -10,10 +10,11 @@ import sys
 import tempfile
 import threading
 import unittest
+from types import SimpleNamespace
 from unittest import mock
 from pathlib import Path
 
-from ugc import brand as brands, captions, costs, pipeline, qa, render, script as scripts, timeline, voice
+from ugc import brand as brands, captions, costs, pipeline, providers, qa, render, script as scripts, timeline, voice
 from ugc.job import STAGES, Job, JobBusy, hold
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -231,6 +232,64 @@ class RenderCommandTests(unittest.TestCase):
         args = render.final("base.mp4", "voice.mp3", "c.ass", "final.mp4")
         self.assertEqual(args[args.index("-map", args.index("-map") + 1) + 1], "1:a")
         self.assertIn("ass=c.ass", args)
+
+
+# What an SDK reply looks like: a list of typed blocks, where a thinking block has no `.text`.
+THINKING = SimpleNamespace(type="thinking", thinking="", signature="sig")
+
+
+def text_block(text):
+    return SimpleNamespace(type="text", text=text)
+
+
+def fake_anthropic(create):
+    """Stand in for the SDK: `create` gets the request's keyword arguments and returns a reply."""
+    client = SimpleNamespace(messages=SimpleNamespace(create=create))
+    return mock.patch.dict(sys.modules, {"anthropic": SimpleNamespace(Anthropic=lambda: client)})
+
+
+def reply(*blocks, stop_reason="end_turn"):
+    return lambda **kw: SimpleNamespace(content=list(blocks), stop_reason=stop_reason)
+
+
+def thinks_first(answer, answer_tokens, thinking_tokens=3000):
+    """A model whose thinking uses up part of max_tokens before the answer starts."""
+    def create(**kw):
+        if kw["max_tokens"] < thinking_tokens + answer_tokens:
+            return SimpleNamespace(content=[THINKING], stop_reason="max_tokens")
+        return SimpleNamespace(content=[THINKING, text_block(answer)], stop_reason="end_turn")
+    return create
+
+
+class CompleteTests(unittest.TestCase):
+    def setUp(self):
+        env = mock.patch.dict("os.environ", {"ANTHROPIC_API_KEY": "test"})
+        env.start()
+        self.addCleanup(env.stop)
+
+    def test_plain_reply(self):
+        with fake_anthropic(reply(text_block("Hello."))):
+            self.assertEqual(providers.complete("s", "u"), "Hello.")
+
+    def test_skips_thinking_and_joins_the_text_blocks(self):
+        with fake_anthropic(reply(THINKING, text_block("Hello "), text_block("there."))):
+            self.assertEqual(providers.complete("s", "u"), "Hello there.")
+
+    def test_cut_off_reply_names_the_limit(self):
+        for blocks in ([THINKING], [THINKING, text_block("Half an ans")]):
+            with self.subTest(blocks=len(blocks)), fake_anthropic(reply(*blocks, stop_reason="max_tokens")):
+                with self.assertRaisesRegex(ValueError, "max_tokens"):
+                    providers.complete("s", "u")
+
+    def test_refused_or_empty_reply_names_the_stop_reason(self):
+        for blocks, stop in (([], "refusal"), ([text_block("I can")], "refusal"), ([THINKING], "end_turn")):
+            with self.subTest(stop=stop, blocks=len(blocks)), fake_anthropic(reply(*blocks, stop_reason=stop)):
+                with self.assertRaisesRegex(ValueError, stop):
+                    providers.complete("s", "u")
+
+    def test_limit_leaves_room_for_thinking(self):
+        with fake_anthropic(thinks_first(json.dumps(SCRIPT), 3000)):
+            self.assertEqual(scripts.parse(providers.complete("s", "u")), SCRIPT)
 
 
 class JobAndCostTests(unittest.TestCase):
